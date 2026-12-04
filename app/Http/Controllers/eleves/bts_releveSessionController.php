@@ -138,6 +138,15 @@ public function generate(Request $request)
         $generation = ReleveNoteGeneration::where('type', 'bts')->findOrFail($id);
         $payload = json_decode($generation->contenu);
 
+        if (!$payload || empty($payload->matieres)) {
+            $payload = (object) $this->buildReleves(array(
+                'id_classe' => $generation->id_classe,
+                'id_cycle' => $generation->id_cycle,
+                'id_nniveau' => $generation->id_nniveau,
+                'annee' => $generation->annee_academique,
+            ));
+        }
+
         $values = array(
             'titre' => trans('admin.releve_notes'),
             'PV' => isset($payload->PV) ? $payload->PV : array(),
@@ -208,7 +217,7 @@ public function generate(Request $request)
 
         $matieres = DB::table('matiere as m')
             ->join('classe_matiere as cm', 'm.id', '=', 'cm.id_matiere')
-            ->join('session_exams as se', function($join) use ($annee) {
+            ->leftJoin('session_exams as se', function($join) use ($annee) {
                 $join->on('se.id_classe_matiere', '=', 'cm.id')
                     ->where('se.annee_academique', '=', $annee);
             })

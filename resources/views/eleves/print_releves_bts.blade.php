@@ -173,7 +173,7 @@
                         <p><strong>- Niveau/ level : </strong>{{$nniveau->nom}} </p>
                     </div>
                     <div class="annee_a">
-                        <p><strong>Année académique/ Academic Year : </strong> {{session('year')}}</p>
+                        <p><strong>Année académique/ Academic Year : </strong> {{isset($generation) ? $generation->annee_academique : session('year')}}</p>
 
                     </div>
                 </div>
