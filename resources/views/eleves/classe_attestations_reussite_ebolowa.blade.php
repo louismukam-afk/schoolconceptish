@@ -87,6 +87,7 @@
                             </select>
                         </div>
                         @include('eleves.partials.attestation_releve_select', array('prefix' => 'attestation_ebolowa'))
+                        @include('eleves.partials.attestation_matricule_select', array('prefix' => 'attestation_ebolowa'))
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -120,6 +121,7 @@
             document.getElementById('attestation_ebolowa_specialite').innerHTML = link.getAttribute('data-specialite') || '';
             window.selectionCycleNiveauFiliere.setModalValues('#attestation_ebolowa_cycle', '#attestation_ebolowa_nniveau');
             updateAttestationReleveSources('attestation_ebolowa');
+            updateAttestationMatriculeTutelles();
             return true;
         }
 

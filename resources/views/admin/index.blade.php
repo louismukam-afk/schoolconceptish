@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="page-header">
-        <h3>@lang('admin.inscriptions')</h3>
+        <h3>Configuration des inscriptions</h3>
     </div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
@@ -114,7 +114,7 @@
 
 
     <div class="page-header">
-        <h3>{{trans('admin.eleves_notes')}}</h3>
+        <h3>Configuration des notes et programmes</h3>
     </div>
     <div class="row text-center pad-top">
 
@@ -172,7 +172,7 @@
     </div>
 
     <div class="page-header">
-        <h3>{{trans('admin.personnel')}}</h3>
+        <h3>Configuration du personnel</h3>
     </div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
@@ -226,7 +226,7 @@
     </div>
 
     <div class="page-header">
-        <h3>{{trans('admin.autre')}} </h3>
+        <h3>Administration, acc&egrave;s et finances</h3>
     </div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">

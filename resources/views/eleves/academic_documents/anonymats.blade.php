@@ -1,4 +1,9 @@
 @extends('skeleton')
+@section('breadcrumb')
+<li><a href="{{ url('/eleves') }}">Gestion des notes</a></li>
+<li><a href="{{ url('/eleves/documents-tutelles') }}">Notes et documents par tutelle</a></li>
+<li class="active"><strong>Anonymats</strong></li>
+@endsection
 @section('sub-content')
 <h3>Anonymats — {{ $context['tutelle']->nom }}</h3>
 <p>{{ $context['campus']->nom }} · {{ $context['year'] }} · {{ $context['classe']->nom }} · {{ $context['cycle']->nom }} · {{ $context['nniveau']->nom }}</p>
@@ -7,6 +12,13 @@
 @endif
 @if(session('success'))
 <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if(session('anonymat_error'))
+<div class="alert alert-danger" role="alert"><strong>Génération impossible.</strong> {{ session('anonymat_error') }}
+@if(strpos(session('anonymat_error'),'code historique')!==false || strpos(session('anonymat_error'),'partagé par plusieurs')!==false)
+<p>Un même code apparaît sur plusieurs notes de cette évaluation. Corrigez les doublons dans la saisie des notes, puis relancez la génération.</p>
+@endif
+</div>
 @endif
 <p>Choisissez la matière et l’évaluation. La génération ajoute les étudiants manquants et conserve les codes déjà attribués. Les codes par matière et les codes communs au semestre constituent deux listes distinctes.</p>
 @include('eleves.academic_documents._anonymat_selection')

@@ -4,7 +4,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use gesecole\Services\AcademicDocumentService;
+use gesecole\Services\TutelleMatriculeService;
 use gesecole\Http\Controllers\eleves\academicDocumentController;
+use gesecole\Http\Controllers\eleves\tutelleMatriculeController;
+use gesecole\Http\Controllers\eleves\bts_releveSessionController;
 
 class AcademicDocumentTestUser extends gesecole\User {
     public function isTeacher() { return false; }
@@ -32,6 +35,7 @@ class AcademicDocumentWorkflowTest extends TestCase {
         foreach(array('campus','tutelles_academiques','classe','cycle','n_niveaus','campus_specialite','specialite_tutelle','inscription','eleve','classe_matiere','session_exams','matiere','groupe_matieres','codages','note','verrou_note','dispense','personnel','academic_document_generations','academic_note_audits','academic_exam_anonymats','academic_anonymat_audits','academic_deliberations','academic_deliberation_items')as $table){
             DB::statement('CREATE TEMP TABLE '.$table.' ON COMMIT DROP AS SELECT * FROM public.'.$table.' WITH NO DATA');
         }
+        DB::statement('CREATE TEMP TABLE academic_tutelle_matricules (id serial PRIMARY KEY, id_campus integer, id_tutelle integer, id_niveau integer, id_classe integer, id_cycle integer, id_nniveau integer, id_eleve integer, annee_academique varchar(20), matricule varchar(100), created_at timestamp, updated_at timestamp) ON COMMIT DROP');
         foreach(array('note','academic_document_generations','academic_note_audits','academic_exam_anonymats','academic_anonymat_audits','academic_deliberations','academic_deliberation_items')as $table){
             DB::statement('CREATE TEMP SEQUENCE '.$table.'_test_seq');
             DB::statement("ALTER TABLE ".$table." ALTER COLUMN id SET DEFAULT nextval('".$table."_test_seq')");
@@ -65,6 +69,83 @@ class AcademicDocumentWorkflowTest extends TestCase {
     private function input($extra=array())
     {
         return array_merge(array('modele'=>'isabee','id_tutelle'=>910001,'id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'periode'=>'annuel','document'=>'pv'),$extra);
+    }
+
+    public function testTutelleMatriculesAreGeneratedEditedAndUsedOnSelectedTranscripts()
+    {
+        DB::statement('CREATE TEMP TABLE niveau ON COMMIT DROP AS SELECT * FROM public.niveau WITH NO DATA');
+        DB::table('niveau')->insert(array('id'=>910001,'nom'=>'Filiere test'));
+        DB::table('classe')->where('id',910001)->update(array('id_niveau'=>910001));
+        DB::table('eleve')->insert(array('id'=>910002,'nom'=>'ZZ TEST','matricule'=>'TEST-910002'));
+        DB::table('inscription')->insert(array('id'=>910002,'id_campus'=>910001,'id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'id_eleve'=>910002,'annee_scolaire'=>'2026-2027','desinscrire'=>0));
+        $service=new TutelleMatriculeService;
+        $selection=array('id_tutelle'=>910001,'id_niveau'=>910001,'id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'annee_academique'=>'2026-2027');
+        $context=$service->context($selection,910001);
+        try{(new academicDocumentController)->preview(Request::create('/','GET',$this->input(array('document'=>'releve','matricule_source'=>'tutelle'))));$this->fail('Releve sans matricule de tutelle accepte.');}
+        catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$this->assertSame(422,$e->getStatusCode());}
+        $input=array('tutelle'=>'ISA','specialite'=>'GC','campus'=>'HI');
+        $this->assertSame(2,$service->generate($context,$input));
+        $this->assertSame(0,$service->generate($context,$input));
+        $students=$service->students($context);
+        $codes=array();foreach($students as $student)$codes[]=$student->matricule_tutelle;
+        sort($codes);$this->assertSame(array('ISA-GC-HI-0001','ISA-GC-HI-0002'),$codes);
+        $list=(new tutelleMatriculeController)->index(Request::create('/eleves/notes/matricules-tutelles','GET',$selection))->render();
+        $this->assertContains('Matricule de tutelle',$list);
+        $this->assertContains('ISA-GC-HI-0001',$list);
+        $service->update($context,910001,'CORRIGE-0001');
+        $this->assertSame('CORRIGE-0001',DB::table('academic_tutelle_matricules')->where('id_eleve',910001)->first()->matricule);
+        try{$service->update($context,910002,'CORRIGE-0001');$this->fail('Matricule en double accepte.');}
+        catch(Symfony\Component\HttpKernel\Exception\HttpException $e){$this->assertSame(422,$e->getStatusCode());}
+
+        $selected=(new academicDocumentController)->preview(Request::create('/','GET',$this->input(array('document'=>'releve','matricule_source'=>'tutelle'))))->render();
+        $this->assertContains('CORRIGE-0001',$selected);
+        $this->assertContains(DB::table('academic_tutelle_matricules')->where('id_eleve',910002)->first()->matricule,$selected);
+        $registration=(new academicDocumentController)->preview(Request::create('/','GET',$this->input(array('document'=>'releve','matricule_source'=>'inscription'))))->render();
+        $this->assertContains('TEST-910001',$registration);
+
+        DB::table('specialite_tutelle')->insert(array('id_tutelle'=>910002,'id_classe'=>910001));
+        $otherSelection=$selection;$otherSelection['id_tutelle']=910002;
+        $otherContext=$service->context($otherSelection,910001);
+        $this->assertSame(2,$service->generate($otherContext,array('tutelle'=>'NGA','specialite'=>'GC','campus'=>'')));
+        $otherCode=DB::table('academic_tutelle_matricules')->where('id_tutelle',910002)->where('id_eleve',910001)->first()->matricule;
+        $otherInput=array('matricule_source'=>'tutelle','id_tutelle_matricule'=>910002,'id_eleve'=>910001);
+        $otherTranscript=(new academicDocumentController)->preview(Request::create('/','GET',$this->input(array_merge($otherInput,array('document'=>'releve')))))->render();
+        $this->assertContains($otherCode,$otherTranscript);
+        $otherAttestation=(new academicDocumentController)->preview(Request::create('/','GET',$this->input(array_merge($otherInput,array('document'=>'attestation')))))->render();
+        $this->assertContains($otherCode,$otherAttestation);
+        $legacyAttestations=array(array('eleve'=>(object)array('id'=>910001,'matricule'=>'SOURCE-ARCHIVE')));
+        $legacyContext=array('id_campus'=>910001,'id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'year'=>'2026-2027');
+        $service->applyToAttestations($legacyAttestations,$legacyContext,'tutelle',910002);
+        $this->assertSame($otherCode,$legacyAttestations[0]['eleve']->matricule);
+        $service->applyToAttestations($legacyAttestations,$legacyContext,'inscription',0);
+        $this->assertSame('TEST-910001',$legacyAttestations[0]['eleve']->matricule);
+        $legacyForm=view('eleves.partials.attestation_matricule_select',array('prefix'=>'attestation_soa')+ $service->choices())->render();
+        $this->assertContains('Tutelle du matricule',$legacyForm);
+        $this->assertContains('NGA TEST',$legacyForm);
+
+        $bts=new bts_releveSessionController;
+        $build=new ReflectionMethod($bts,'buildReleves');$build->setAccessible(true);
+        $btsContext=array('id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'annee'=>'2026-2027','matricule_source'=>'tutelle','id_tutelle'=>910001);
+        $btsSelected=$build->invoke($bts,$btsContext);
+        $this->assertSame('CORRIGE-0001',$btsSelected['PV'][0]->eleve->matricule);
+        $btsContext['matricule_source']='inscription';
+        $btsRegistration=$build->invoke($bts,$btsContext);
+        $this->assertSame('TEST-910001',$btsRegistration['PV'][0]->eleve->matricule);
+
+        $controller=new academicDocumentController;
+        $controller->generate(Request::create('/','POST',$this->input(array('document'=>'releve','matricule_source'=>'tutelle'))));
+        $archive=gesecole\AcademicDocumentGeneration::first();
+        $this->assertContains('CORRIGE-0001',$archive->verifiedContent());
+        $this->assertSame('tutelle',json_decode($archive->contexte,true)['document_selection']['matricule_source']);
+        $controller->generate(Request::create('/','POST',$this->input(array_merge($otherInput,array('document'=>'attestation')))));
+        $attestationArchive=gesecole\AcademicDocumentGeneration::orderBy('id','desc')->first();
+        $this->assertContains($otherCode,$attestationArchive->verifiedContent());
+        $this->assertSame(910002,(int)json_decode($attestationArchive->contexte,true)['document_selection']['id_tutelle_matricule']);
+
+        DB::table('eleve')->insert(array('id'=>910003,'nom'=>'ZZZ TEST','matricule'=>'TEST-910003'));
+        DB::table('inscription')->insert(array('id'=>910003,'id_campus'=>910001,'id_classe'=>910001,'id_cycle'=>910001,'id_nniveau'=>910001,'id_eleve'=>910003,'annee_scolaire'=>'2026-2027','desinscrire'=>0));
+        $this->assertSame(1,$service->generate($context,array('tutelle'=>'','specialite'=>'','campus'=>'')));
+        $this->assertSame('0001',DB::table('academic_tutelle_matricules')->where('id_eleve',910003)->first()->matricule);
     }
 
     public function testIncompleteNotesUrlReturnsToSelectionInsteadOfAnException()

@@ -678,7 +678,15 @@ if(session('nom_etab')==null){
         })
 
         $('#qrcode-input').on('focusout', function (e){
-            e.target.focus();
+            if (document.getElementById('access-print')) {
+                return;
+            }
+            if (e.relatedTarget && e.relatedTarget.id === 'open-access-decision') {
+                return;
+            }
+            if (typeof scanActivated === 'undefined' || scanActivated) {
+                e.target.focus();
+            }
         })
         $('.autocomplete').chosen({width : '100%'});
     })

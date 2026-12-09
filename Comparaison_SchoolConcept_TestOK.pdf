@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 1497 >>
+stream
+BT /F1 14 Tf 48 790 Td (POURQUOI MAINTENIR SCHOOLCONCEPT ?) Tj /F1 9 Tf 0 -22 Td (Page 1 / 3) Tj 0 -18 Td (Comparaison avec Test OK | 05 novembre 2026) Tj 0 -18 Td () Tj 0 -18 Td (RECOMMANDATION) Tj 0 -18 Td (Maintenir SchoolConcept comme socle de gestion et y integrer les besoins utiles de Test OK. SchoolConcept reunit deja les operations scolaires, administratives et financieres dans une application commune.) Tj 0 -18 Td () Tj 0 -18 Td (CE QUE FAIT CHAQUE PROJET) Tj 0 -18 Td (SchoolConcept : etudiants, inscriptions, notes, personnel, comptabilite, administration et documents academiques; organisation par campus, annee et droits utilisateur.) Tj 0 -18 Td () Tj 0 -18 Td (Test OK : outil centre sur les notes et documents par filiere/tutelle, avec releves, rattrapages, attestations et imports. La page fournie affiche la connexion; les ecrans internes ne sont pas consultables sans compte. Le perimetre repose sur les fichiers visibles et la documentation.) Tj 0 -18 Td () Tj 0 -18 Td (COMPARAISON) Tj 0 -18 Td (Couverture : SchoolConcept englobe aussi les processus RH et financiers; Test OK se specialise dans la production academique.) Tj 0 -18 Td (Donnees : SchoolConcept peut accueillir les regles et donnees utiles; un outil separe demande un second referentiel et des rapprochements.) Tj 0 -18 Td (Gouvernance : campus, annees et droits par role sont documentes dans SchoolConcept.) Tj 0 -18 Td (Pilotage : les operations academiques et financieres peuvent etre rapprochees.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1693 >>
+stream
+BT /F1 14 Tf 48 790 Td (LES POINTS FORTS DE SCHOOLCONCEPT) Tj /F1 9 Tf 0 -22 Td (Page 2 / 3) Tj 0 -18 Td () Tj 0 -18 Td (1. Gestion complete : dossiers etudiants, inscriptions, personnel, comptabilite, caisse, budgets, utilisateurs et administration.) Tj 0 -18 Td () Tj 0 -18 Td (2. Multi-campus et multi-annees : contexte de travail structure; acces et roles pour repartir les responsabilites.) Tj 0 -18 Td () Tj 0 -18 Td (3. Regles par tutelle : cinq modeles documentes, avec regles distinctes de capitalisation, admission et ponderation.) Tj 0 -18 Td () Tj 0 -18 Td (4. Editions : 27 familles documentees : PV, admissions, releves, attestations, rattrapages, presence, etats de notes, statistiques et controle du programme. Apercu, archivage, impression et export sont prevus.) Tj 0 -18 Td () Tj 0 -18 Td (5. Controles : notes, affectations enseignants, verrouillages, journal des suppressions et validation des imports CSV.) Tj 0 -18 Td () Tj 0 -18 Td (6. Reprise preparee : simulation, rapports d anomalies, suivi des correspondances et verification par tutelle. La documentation rapporte 40 844 notes cibles verifiees en simulation locale, sans note manquante ni erreur de rattachement. La simulation sur la base client reste necessaire.) Tj 0 -18 Td () Tj 0 -18 Td (VALEUR INFORMATIQUE ET ADMINISTRATIVE) Tj 0 -18 Td (Informatique : un socle commun limite la duplication des comptes, donnees et developpements; la reprise controlee preserve l historique et limite les erreurs.) Tj 0 -18 Td (Administration : rapprochement scolarite, resultats, personnel et finances; suivi des responsabilites et production des etats de controle. Les gains doivent etre mesures apres deploiement.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1578 >>
+stream
+BT /F1 14 Tf 48 790 Td (PROPOSITION AU CLIENT) Tj /F1 9 Tf 0 -22 Td (Page 3 / 3) Tj 0 -18 Td () Tj 0 -18 Td (Choisir SchoolConcept comme application de reference; utiliser Test OK comme source de fonctions et donnees a integrer selon les besoins confirmes.) Tj 0 -18 Td () Tj 0 -18 Td (1. Cadrer les processus, tutelles, roles et documents prioritaires.) Tj 0 -18 Td (2. Sauvegarder puis simuler la reprise sur la base cible; examiner les anomalies.) Tj 0 -18 Td (3. Faire controler un echantillon de dossiers, notes, PV et releves.) Tj 0 -18 Td (4. Former les equipes et mesurer delais et erreurs evitees.) Tj 0 -18 Td () Tj 0 -18 Td (MESSAGE A RETENIR) Tj 0 -18 Td (SchoolConcept offre une base plus large pour piloter l etablissement. Il peut accueillir la valeur academique de Test OK et la relier aux inscriptions, utilisateurs, personnel et finances. Le maintenir protege l investissement existant et donne une trajectoire de modernisation coherente.) Tj 0 -18 Td () Tj 0 -18 Td (PERIMETRE ET SOURCES) Tj 0 -18 Td (Test OK : http://localhost:81/testok/index.php; page consultee : connexion. Fichiers visibles : notes, releves, rattrapages, attestations et imports.) Tj 0 -18 Td (SchoolConcept : code Laravel et controleurs de scolarite, inscriptions, personnel, comptabilite et administration.) Tj 0 -18 Td (Documentation : docs/integration-testok/README.md et MIGRATION_CLOUD.md \(version mentionnee du 30 octobre 2026\).) Tj 0 -18 Td (Comparaison fondee sur les capacites observees ou documentees; ce n est pas un audit exhaustif de securite, performance ou cout.) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000000 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000001872 00000 n 
+0000001998 00000 n 
+0000003743 00000 n 
+0000003870 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+5501
+%%EOF

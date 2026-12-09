@@ -37,7 +37,7 @@
         </div>
 
         <div>
-            @if(session('search_result'))
+            @if(isset($eleves))
                 <table class="table  table-striped table-condensed table-inverse" style="margin-top: 15px;">
                     <thead>
                     <caption style="font-size: 22px">{{  trans('inscription.search_result')  }}</caption>

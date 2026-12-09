@@ -1,4 +1,9 @@
 @extends('skeleton')
+@section('breadcrumb')
+<li><a href="{{ url('/eleves') }}">Gestion des notes</a></li>
+<li><a href="{{ url('/eleves/documents-tutelles') }}">Notes et documents par tutelle</a></li>
+<li class="active"><strong>Délibérations</strong></li>
+@endsection
 @section('sub-content')
 <h3>Délibérations — {{ $context['tutelle']->nom }}</h3>
 <p>{{ $context['campus']->nom }} · {{ $context['year'] }} · {{ $context['classe']->nom }} · {{ $context['cycle']->nom }} · {{ $context['nniveau']->nom }}</p>

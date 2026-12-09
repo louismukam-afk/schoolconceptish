@@ -35,6 +35,13 @@ class academicAnonymatController extends academicDocumentController {
         $query['id_session']=$data['selected']?$data['selected']->id:null;$query['sequence']=$data['sequence'];$query['mode_generation']=$data['mode'];
         return url('/eleves/notes/anonymats').'?'.http_build_query($query);
     }
+    private function redirectWithOperationError(Request $request, $exception)
+    {
+        $message=$exception->getMessage();
+        $status=method_exists($exception,'getStatusCode')?(int)$exception->getStatusCode():500;
+        if($status<400 || $status>=500)$message='La génération des anonymats a échoué. Vérifiez les données de cette évaluation et réessayez.';
+        return redirect()->to($this->target($this->data($request)))->withInput()->with('anonymat_error',$message);
+    }
     public function index(Request $request)
     {
         foreach(array('id_tutelle','id_classe','id_cycle','id_nniveau')as $key)if(!$request->input($key))return redirect()->to(url('/eleves/documents-tutelles').'?'.http_build_query($request->only('modele','id_tutelle','id_classe','id_cycle','id_nniveau')))->with('anonymat_selection',true);
@@ -45,7 +52,7 @@ class academicAnonymatController extends academicDocumentController {
     public function generateCodes(Request $request)
     {
         $this->manager();$data=$this->data($request,true);$this->selected($data);$created=0;$anonymats=new AcademicAnonymatService;
-        DB::transaction(function()use($data,$request,$anonymats,&$created){
+        try { DB::transaction(function()use($data,$request,$anonymats,&$created){
             $sessions=array($data['selected']);
             if($data['mode']==='matiere' && $request->input('toutes_matieres')){
                 $sessions=array();foreach($data['sessions']as $s)if((int)$s->semestre===(int)$data['selected']->semestre){
@@ -55,7 +62,12 @@ class academicAnonymatController extends academicDocumentController {
                 usort($sessions,function($a,$b){return $a->id===$b->id?0:($a->id<$b->id?-1:1);});
             }
             foreach($sessions as $s)$created+=$anonymats->generate($data['context'],$s,$data['sequence'],$data['mode']);
-        });
+        }); } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            return $this->redirectWithOperationError($request,$exception);
+        } catch (\Exception $exception) {
+            \Log::error('Echec génération anonymats: '.$exception->getMessage());
+            return redirect()->to($this->target($data))->withInput()->with('anonymat_error','Une erreur technique a empêché la génération des anonymats. Aucune modification partielle n’a été conservée.');
+        }
         return redirect()->to($this->target($data))->with('success',$created.' code(s) créé(s). Les codes déjà attribués sont conservés.');
     }
     public function removeCode(Request $request)

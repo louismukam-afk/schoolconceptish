@@ -541,6 +541,12 @@ else{
     }
 
     function giveFocus(e) {
+        if (document.getElementById('access-print')) {
+            return;
+        }
+        if (e.relatedTarget && e.relatedTarget.id === 'open-access-decision') {
+            return;
+        }
         e.target.focus();
     }
 

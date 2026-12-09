@@ -90,6 +90,7 @@
                             </select>
                         </div>
                         @include('eleves.partials.attestation_releve_select', array('prefix' => 'attestation_ndere'))
+                        @include('eleves.partials.attestation_matricule_select', array('prefix' => 'attestation_ndere'))
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -126,6 +127,7 @@
             if (label) label.innerHTML = link.getAttribute('data-specialite') || '';
             window.selectionCycleNiveauFiliere.setModalValues('#attestation_ndere_cycle', '#attestation_ndere_nniveau');
             updateAttestationReleveSources('attestation_ndere');
+            updateAttestationMatriculeTutelles();
             return true;
         }
 

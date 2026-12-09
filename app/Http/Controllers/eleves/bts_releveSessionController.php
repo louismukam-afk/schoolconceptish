@@ -39,6 +39,8 @@ class bts_releveSessionController extends Controller {
         $values['cycles'] = cycle::all();
         $values['niveaux'] = niveau::all();
         $values['nniveaux'] = NNiveau::all();
+        $values['tutelles'] = DB::table('tutelles_academiques')->orderBy('nom')->get();
+        $values['specialite_tutelles'] = DB::table('specialite_tutelle')->get();
         if (session('success')) {
             $values['success'] = session('success');
             Session::forget('success');
@@ -105,12 +107,11 @@ public function generate(Request $request)
         ));
 
     } catch (\Exception $e) {
+        $status = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : 500;
         return \Response::json(array(
             'success' => false,
             'message' => $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile(),
-        ), 500);
+        ), $status);
     }
 }
  
@@ -179,9 +180,16 @@ public function generate(Request $request)
             'id' => 'required|numeric',
             'cycle' => 'required|numeric',
             'nniveau' => 'required|numeric',
+            'matricule_source' => 'in:inscription,tutelle',
+            'id_tutelle' => 'required_if:matricule_source,tutelle|integer',
         ));
 
         $classe = classe::findOrFail((int) $request->input('id'));
+        $source = $request->input('matricule_source', 'inscription');
+        $tutelleId = (int) $request->input('id_tutelle');
+        if ($source === 'tutelle' && !DB::table('specialite_tutelle')->where('id_classe', $classe->id)->where('id_tutelle', $tutelleId)->exists()) {
+            abort(422, 'La tutelle choisie ne correspond pas a cette specialite.');
+        }
 
         return array(
             'id_classe' => $classe->id, // specialite
@@ -189,6 +197,8 @@ public function generate(Request $request)
             'id_cycle' => (int) $request->input('cycle'),
             'id_nniveau' => (int) $request->input('nniveau'),
             'annee' => session('year'),
+            'matricule_source' => $source,
+            'id_tutelle' => $source === 'tutelle' ? $tutelleId : null,
         );
     }
 
@@ -209,6 +219,17 @@ public function generate(Request $request)
             ->orderBy('e.prenom')
             ->select('e.*')
             ->get();
+
+        if (isset($context['matricule_source']) && $context['matricule_source'] === 'tutelle') {
+            $codes = DB::table('academic_tutelle_matricules')->where('id_tutelle', $context['id_tutelle'])
+                ->where('id_campus', $this->currentCampusId())->where('id_classe', $idClasse)
+                ->where('id_cycle', $idCycle)->where('id_nniveau', $idNniveau)
+                ->where('annee_academique', $annee)->lists('matricule', 'id_eleve');
+            foreach ($eleves as $eleve) {
+                if (empty($codes[$eleve->id])) abort(422, 'Matricule de tutelle manquant pour '.$eleve->nom.' '.$eleve->prenom.'. Generez-le avant le releve.');
+                $eleve->matricule = $codes[$eleve->id];
+            }
+        }
 
         $idEleves = array();
         foreach ($eleves as $eleve) {
@@ -439,6 +460,8 @@ public function generate(Request $request)
         'cycle' => $values['cycle'],
         'nniveau' => $values['nniveau'],
         'niveau' => $values['niveau'],
+        'matricule_source' => isset($context['matricule_source']) ? $context['matricule_source'] : 'inscription',
+        'id_tutelle' => isset($context['id_tutelle']) ? $context['id_tutelle'] : null,
         'generated_at' => date('Y-m-d H:i:s'),
     );
 

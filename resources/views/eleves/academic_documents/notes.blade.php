@@ -1,4 +1,10 @@
 @extends('skeleton')
+@section('breadcrumb')
+<li><a href="{{ url('/eleves') }}">Gestion des notes</a></li>
+<li><a href="{{ url('/eleves/documents-tutelles') }}">Notes et documents par tutelle</a></li>
+<li><a href="{{ url('/eleves/documents-tutelles').'?'.http_build_query($context) }}">{{ $context['tutelle']->nom }} · {{ $context['classe']->nom }}</a></li>
+<li class="active"><strong>Saisie des notes</strong></li>
+@endsection
 @section('sub-content')
 <h3>{{ $context['tutelle']->nom }} : saisie des notes</h3>
 <p>{{ $context['campus']->nom }} · {{ $context['year'] }} · {{ $context['classe']->nom }} · {{ $context['nniveau']->nom }}</p>
@@ -18,10 +24,10 @@
 <input type="hidden" name="session_fingerprint" value="{{ hash('sha256',json_encode($selected)) }}">
 @foreach(array('modele','id_tutelle','id_classe','id_cycle','id_nniveau','periode') as $key)<input type="hidden" name="{{ $key }}" value="{{ $context[$key] }}">@endforeach
 <input type="hidden" name="id_session" value="{{ $selected->id }}"><input type="hidden" name="sequence" value="{{ $sequence }}">
-<table class="table table-bordered"><thead><tr><th>ID</th><th>Matricule / étudiant</th><th>Note /20</th><th>Anonymat</th><th>Mois / session</th><th>Supprimer</th></tr></thead><tbody>
+<table class="table table-bordered"><thead><tr><th>ID</th><th>Matricule d'inscription / étudiant</th><th>Matricule de tutelle</th><th>Note /20</th><th>Anonymat</th><th>Mois / session</th><th>Supprimer</th></tr></thead><tbody>
 @foreach($students as $s)
 <?php $n=isset($notes[$s->id])?$notes[$s->id]:null; ?>
-<tr class="academic-note-row" data-id="{{ $s->id }}" data-matricule="{{ $s->matricule }}"><td>{{ $s->id }}</td><td>{{ $s->matricule }} · {{ $s->nom }} {{ $s->prenom }}</td><td><input class="form-control note-input" type="number" min="0" max="20" step="0.01" name="notes[{{ $s->id }}]" value="{{ $n ? round($n->note*20/$weight,2) : '' }}"><input type="hidden" name="versions[{{ $s->id }}]" value="{{ $n ? hash('sha256',$n->toJson()) : 'new' }}"></td><td><input class="form-control anonymat-input" maxlength="100" name="anonymats[{{ $s->id }}]" value="{{ $n?$n->anonymat:'' }}"></td><td><input class="form-control mois-input" maxlength="100" name="mois[{{ $s->id }}]" value="{{ $n?$n->mois_examen:'' }}"></td><td>@if($n)<input type="checkbox" name="supprimer[]" value="{{ $s->id }}">@endif</td></tr>
+<tr class="academic-note-row" data-id="{{ $s->id }}" data-matricule="{{ $s->matricule }}"><td>{{ $s->id }}</td><td>{{ $s->matricule }} · {{ $s->nom }} {{ $s->prenom }}</td><td>{{ $s->matricule_tutelle }}</td><td><input class="form-control note-input" type="number" min="0" max="20" step="0.01" name="notes[{{ $s->id }}]" value="{{ $n ? round($n->note*20/$weight,2) : '' }}"><input type="hidden" name="versions[{{ $s->id }}]" value="{{ $n ? hash('sha256',$n->toJson()) : 'new' }}"></td><td><input class="form-control anonymat-input" maxlength="100" name="anonymats[{{ $s->id }}]" value="{{ $n?$n->anonymat:'' }}"></td><td><input class="form-control mois-input" maxlength="100" name="mois[{{ $s->id }}]" value="{{ $n?$n->mois_examen:'' }}"></td><td>@if($n)<input type="checkbox" name="supprimer[]" value="{{ $s->id }}">@endif</td></tr>
 @endforeach
 </tbody></table><button class="btn btn-success">Enregistrer les notes</button></form>
 <script>

@@ -31,20 +31,12 @@
                 </div>
             @endif
 
-            @if(\Auth::user()->canDoAction(\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE))
-                <div class="row">
-                    <div class="col-md-12" style="margin-bottom: 10px">
-                        <button class="btn btn-success" onclick="toggleScanStatus(); allowStudentAccess({{ $eleve->id }})"
-                        ><span class="glyphicon glyphicon-plus"></span>@lang('admin.allow_student_access')</button>
-                        <a href="{{url('/inscriptions/eleve/set-status?status=0&id='. $eleve->id)}}" class="btn btn-danger"> @lang('admin.deny_student_access')</a>
-                    </div>
+            @include('inscriptions.access_status')
 
-                        <div class="btn-group">
-                            {{--<a href="{{url('/inscriptions/eleve/set-status?status=1&id='. $eleve->id)}}" class="btn btn-success"> @lang('admin.allow_student_access')</a>--}}
-                        </div>
-                    </div>
-                </div>
+            @if(\Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_READ))
+                <p class="no-access-print"><a class="btn btn-info" href="{{ url('/inscriptions/acces/recherche') }}">Rechercher un autre &eacute;tudiant</a></p>
             @endif
+
 
         @endif
 
@@ -197,6 +189,66 @@
                 enableScan()
             }
         }
+
+        function prepareAccessDecision() {
+            window.accessScanWasActive = typeof scanActivated !== 'undefined' && scanActivated;
+            if (window.accessScanWasActive && typeof disableScan === 'function') {
+                disableScan();
+            }
+        }
+
+        function openAccessDecision() {
+            if (typeof window.accessScanWasActive === 'undefined') {
+                prepareAccessDecision();
+            }
+            if (typeof disableScan === 'function') { disableScan(); }
+            updateAccessPeriodFields();
+            $('#access-decision-modal').modal('show');
+        }
+
+        function updateAccessPeriodFields() {
+            var requiresPeriod = $('#access-decision').val() === '1' && $('.access-service-choice:checked[data-period="1"]').length > 0;
+            $('#access-period-fields').toggle(requiresPeriod);
+            $('#access-valid-from, #access-valid-until').prop('required', requiresPeriod);
+            var moratorium = requiresPeriod && $('#access-moratorium').is(':checked');
+            $('#access-moratorium-fields').toggle(moratorium);
+            $('#access-moratorium-amount, #access-moratorium-due').prop('required', moratorium);
+        }
+
+        $(function () {
+            var $accessModal = $('#access-decision-modal');
+            if ($accessModal.length) {
+                $accessModal.appendTo(document.body);
+                $accessModal.on('show.bs.modal', function () {
+                    if (typeof disableScan === 'function') { disableScan(); }
+                    updateAccessPeriodFields();
+                });
+                $accessModal.on('hidden.bs.modal', function () {
+                    if (window.accessScanWasActive && typeof enableScan === 'function') { enableScan(); }
+                    window.accessScanWasActive = false;
+                });
+            }
+            $(document).on('click', '#open-access-decision', function (event) {
+                event.preventDefault();
+                openAccessDecision();
+            });
+            $(document).on('change', '.access-service-choice, #access-decision, #access-moratorium', updateAccessPeriodFields);
+            $('#access-decision-form').on('submit', function (event) {
+                if (!$('.access-service-choice:checked').length) {
+                    event.preventDefault();
+                    alert('Veuillez choisir au moins un service.');
+                }
+            });
+            $(document).on('mouseup', function () {
+                window.setTimeout(function () {
+                    if (window.accessScanWasActive && !$('#access-decision-modal').hasClass('in')) {
+                        if (typeof enableScan === 'function') { enableScan(); }
+                        window.accessScanWasActive = false;
+                    }
+                }, 0);
+            });
+            @if(count($errors) && old('id_eleve')) openAccessDecision(); @endif
+        });
 
     </script>
 @endsection

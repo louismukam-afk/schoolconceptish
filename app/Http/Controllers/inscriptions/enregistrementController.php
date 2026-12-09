@@ -3,6 +3,7 @@
 use gesecole\acces_eleve;
 use gesecole\bourse;
 use gesecole\eleve;
+use gesecole\Etudiant_user;
 use gesecole\Http\Controllers\Controller;
 use gesecole\inscription;
 use gesecole\parametres;
@@ -390,7 +391,11 @@ class enregistrementController extends Controller {
 	 * @return Response
 	 */
 	public function update(Request $req,$id)
-	{ $this->validate($req,[
+	{ $e=eleve::findOrFail($id);
+        $matricule=trim((string) $req->input('matricule'));
+        $req->merge(array('matricule'=>$matricule));
+        $this->validate($req,[
+        'matricule'=>($e->matricule ? 'required|' : '').'max:255|unique:eleve,matricule,'.$id,
         'nom'=>'required',
         'date_naiss'=>'required|date',
         'lieu_naiss'=>'required',
@@ -400,7 +405,8 @@ class enregistrementController extends Controller {
         'photo'=>'image|max:2048',
 
     ]);
-        $e=eleve::find($id);
+        $ancienMatricule=$e->matricule;
+        $e->matricule=$matricule === '' ? null : $matricule;
         $e->nom=$req->input('nom');
         $e->date_naiss=$req->input('date_naiss');
         $e->lieu_naiss=$req->input('lieu_naiss');
@@ -445,6 +451,15 @@ class enregistrementController extends Controller {
         $e->id_last_editor = $current_user->id;
         $e->save();
 
+        if ($e->matricule && $ancienMatricule !== $e->matricule) {
+            $acces=Etudiant_user::where('id_eleve', '=', $e->id)
+                ->first();
+            if ($acces && ($acces->username === $ancienMatricule || (!$ancienMatricule && !$acces->username))) {
+                $acces->username=$e->matricule;
+                $acces->save();
+            }
+        }
+
         $photo=$req->file('photo');
         if($photo!=null){
 
@@ -484,7 +499,17 @@ class enregistrementController extends Controller {
             $acces = $acces->first();
             $values['eleve'] = $eleve;
             $values['acces'] = $acces;
-            $values['access_decision'] = EnregistrementService::getStudentAccessStatus($id, $idCampus);
+            $this->validate($request, array('date_statut' => 'date_format:Y-m-d'));
+            $dateStatut = $request->input('date_statut', date('Y-m-d'));
+            $values['date_statut'] = $dateStatut;
+            $values['access_services'] = \DB::table('student_access_services')->where('id_campus', $idCampus)->orderBy('nom')->get();
+            $values['access_rows'] = \gesecole\Services\StudentAccessDecisions::latestForStudent($id, $idCampus, session('year'), $dateStatut);
+            $values['access_history'] = \DB::table('student_access_decisions as d')->join('student_access_services as s', 's.id', '=', 'd.id_service')
+                ->where('d.id_eleve', $id)->where('d.id_campus', $idCampus)->where('s.id_campus', $idCampus)
+                ->whereRaw("REPLACE(d.annee_scolaire, ' ', '') = ?", array(str_replace(' ', '', session('year'))))
+                ->where('d.created_at', '<', date('Y-m-d', strtotime($dateStatut.' +1 day')))
+                ->select('d.*', 's.nom as service_nom')->orderBy('d.created_at', 'desc')->orderBy('d.id', 'desc')->get();
+            $values['access_decision'] = \gesecole\Services\StudentAccessDecisions::aggregate($values['access_rows']);
 
 
             $inscription = inscription::with('classe.niveau', 'nniveau.cycle')

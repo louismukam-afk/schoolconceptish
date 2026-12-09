@@ -80,6 +80,15 @@ Route::group(['middleware'=>'auth'],function (){
             Route::get('/inscriptions/remove/{id_eleve}',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE, 'uses' => 'inscriptions\inscriptionController@destroy']);
             Route::get('/inscriptions/restore/{id_eleve}',['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE, 'uses' => 'inscriptions\inscriptionController@restore']);
 
+        Route::get('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, 'uses' => 'inscriptions\StudentAccessController@services']);
+        Route::post('/inscriptions/acces/services', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, 'uses' => 'inscriptions\StudentAccessController@storeService']);
+        Route::post('/inscriptions/acces/services/{id}/periode', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, 'uses' => 'inscriptions\StudentAccessController@updateServicePeriod']);
+        Route::post('/inscriptions/acces/services/{id}/modifier', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, 'uses' => 'inscriptions\StudentAccessController@updateService']);
+        Route::post('/inscriptions/acces/services/{id}/supprimer', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, 'uses' => 'inscriptions\StudentAccessController@deleteService']);
+        Route::get('/inscriptions/acces/recherche', ['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_STUDENT_ACCESS_READ, 'uses' => 'inscriptions\StudentAccessController@searchStudents']);
+        Route::post('/inscriptions/acces/decision', ['middleware' => 'action', 'action' => Action::ACTION_ADMIN_STUDENT_ACCESS_DECISION_CU, 'uses' => 'inscriptions\StudentAccessController@decide']);
+        Route::get('/inscriptions/acces/rapport', ['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_STUDENT_ACCESS_REPORT, 'uses' => 'inscriptions\StudentAccessController@report']);
+
 
 
         //Tableau de bord d'admin
@@ -279,6 +288,9 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/inscriptions/import-etudiants/template', ['as' => 'students_import_template', 'uses' => 'inscriptions\enregistrementController@downloadStudentImportTemplate']);
                 Route::post('/inscriptions/import-etudiants', ['as' => 'students_import_store', 'uses' => 'inscriptions\enregistrementController@importStudentsFromExcel']);
             });
+
+            Route::get('/inscriptions/matricules', ['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_STUDENT_MATRICULES_CU, 'uses' => 'inscriptions\\StudentMatriculeController@index']);
+            Route::post('/inscriptions/matricules', ['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_STUDENT_MATRICULES_CU, 'uses' => 'inscriptions\\StudentMatriculeController@update']);
 
             Route::group(['middleware' => 'action', 'action' => Action::ACTION_REGISTRATION_SUBSCRIPTION_CREATE], function () {
                 Route::get('/inscriptions/create/{id}', 'inscriptions\inscriptionController@create');
@@ -578,7 +590,7 @@ Route::group(['middleware'=>'auth'],function (){
 
             });
 
-            Route::group(['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE], function () {
+            Route::group(['middleware' => 'action', 'action' => Action::ACTION_STUDENT_TRANSCRIPTS_ACCESS], function () {
                 Route::get('/eleves/bulletins/','eleves\bulletinController@index');
                 Route::get('/eleves/bulletins/search/','eleves\bulletinController@index2');
                 Route::get('/eleves/bulletins/find/','eleves\bulletinController@search');
@@ -595,7 +607,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/releves_soa/historique','eleves\soareleveController@history');
                 Route::get('/eleves/releves_soa/historique/{id}','eleves\soareleveController@history');
                 Route::get('/eleves/releves_soa/print/','eleves\soareleveController@create');
-                Route::post('/eleves/releves_soa/generate/','eleves\soareleveController@generate');
+                Route::post('/eleves/releves_soa/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, 'uses' => 'eleves\soareleveController@generate']);
                 Route::get('/eleves/releves_soa/generation/{id}/print','eleves\soareleveController@printSaved');
 
                 Route::get('/eleves/diplome_soa/','eleves\diplomeSoaController@index');
@@ -605,28 +617,28 @@ Route::group(['middleware'=>'auth'],function (){
 
                 Route::get('/eleves/releves_ndere/','eleves\nderereleveController@index');
                 Route::get('/eleves/releves_ndere/print/','eleves\nderereleveController@create');
-                Route::post('/eleves/releves_ndere/generate/','eleves\nderereleveController@generate');
+                Route::post('/eleves/releves_ndere/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, 'uses' => 'eleves\nderereleveController@generate']);
                 Route::get('/eleves/releves_ndere/generation/{id}/print','eleves\nderereleveController@printSaved');
                 Route::get('/eleves/releves_ndere/generation/{id}/destroy','eleves\nderereleveController@destroy');
                 Route::get('/eleves/releves_ndere/historique','eleves\nderereleveController@history');
 
                 // attestations de reussite ngaoundere
                 Route::get('/eleves/attestations_reussite_ndere/','eleves\ndereAttestationReussiteController@index');
-                Route::post('/eleves/attestations_reussite_ndere/generate/','eleves\ndereAttestationReussiteController@generate');
+                Route::post('/eleves/attestations_reussite_ndere/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ATTESTATION_GENERATE, 'uses' => 'eleves\ndereAttestationReussiteController@generate']);
                 Route::get('/eleves/attestations_reussite_ndere/generation/{id}/print','eleves\ndereAttestationReussiteController@printSaved');
                 Route::get('/eleves/attestations_reussite_ndere/generation/{id}/destroy','eleves\ndereAttestationReussiteController@destroy');
                 Route::get('/eleves/attestations_reussite_ndere/historique','eleves\ndereAttestationReussiteController@history');
 
                 // attestations de reussite soa
                 Route::get('/eleves/attestations_reussite_soa/','eleves\soaAttestationReussiteController@index');
-                Route::post('/eleves/attestations_reussite_soa/generate/','eleves\soaAttestationReussiteController@generate');
+                Route::post('/eleves/attestations_reussite_soa/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ATTESTATION_GENERATE, 'uses' => 'eleves\soaAttestationReussiteController@generate']);
                 Route::get('/eleves/attestations_reussite_soa/generation/{id}/print','eleves\soaAttestationReussiteController@printSaved');
                 Route::get('/eleves/attestations_reussite_soa/generation/{id}/destroy','eleves\soaAttestationReussiteController@destroy');
                 Route::get('/eleves/attestations_reussite_soa/historique','eleves\soaAttestationReussiteController@history');
 
                 // attestations de reussite ebolowa
                 Route::get('/eleves/attestations_reussite_ebolowa/','eleves\ebolowaAttestationReussiteController@index');
-                Route::post('/eleves/attestations_reussite_ebolowa/generate/','eleves\ebolowaAttestationReussiteController@generate');
+                Route::post('/eleves/attestations_reussite_ebolowa/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ATTESTATION_GENERATE, 'uses' => 'eleves\ebolowaAttestationReussiteController@generate']);
                 Route::get('/eleves/attestations_reussite_ebolowa/generation/{id}/print','eleves\ebolowaAttestationReussiteController@printSaved');
                 Route::get('/eleves/attestations_reussite_ebolowa/generation/{id}/destroy','eleves\ebolowaAttestationReussiteController@destroy');
                 Route::get('/eleves/attestations_reussite_ebolowa/historique','eleves\ebolowaAttestationReussiteController@history');
@@ -636,7 +648,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/releve_estic/historique','eleves\esticreleveController@history');
                 Route::get('/eleves/releve_estic/historique/{id}','eleves\esticreleveController@history');
                 Route::get('/eleves/releve_estic/print/','eleves\esticreleveController@create');
-                Route::post('/eleves/releve_estic/generate/','eleves\esticreleveController@generate');
+                Route::post('/eleves/releve_estic/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, 'uses' => 'eleves\esticreleveController@generate']);
                 Route::get('/eleves/releve_estic/generation/{id}/print','eleves\esticreleveController@printSaved');
                 Route::get('/eleves/releve_estic/generation/{id}/destroy','eleves\esticreleveController@destroy');
 
@@ -645,7 +657,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/releves_bamenda/historique','eleves\bamendareleveController@history');
                 Route::get('/eleves/releves_bamenda/historique/{id}','eleves\bamendareleveController@history');
                 Route::get('/eleves/releves_bamenda/print/','eleves\bamendareleveController@create');
-                Route::post('/eleves/releves_bamenda/generate/','eleves\bamendareleveController@generate');
+                Route::post('/eleves/releves_bamenda/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, 'uses' => 'eleves\bamendareleveController@generate']);
                 Route::get('/eleves/releves_bamenda/generation/{id}/print','eleves\bamendareleveController@printSaved');
                 Route::get('/eleves/releves_bamenda/generation/{id}/destroy','eleves\bamendareleveController@destroy');
 //        Route::get('/eleves/releves/get/',['uses'=>'eleves\soareleveController@get','as'=>'get_releves']);
@@ -655,7 +667,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/releves_bts/historique','eleves\bts_releveSessionController@history');
                 Route::get('/eleves/releves_bts/historique/{id}','eleves\bts_releveSessionController@history');
                 Route::get('/eleves/releves_bts/print/','eleves\bts_releveSessionController@create');
-                Route::post('/eleves/releves_bts/generate/','eleves\bts_releveSessionController@generate');
+                Route::post('/eleves/releves_bts/generate/',['middleware' => 'action', 'action' => Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, 'uses' => 'eleves\bts_releveSessionController@generate']);
                 Route::get('/eleves/releves_bts/generation/{id}/print','eleves\bts_releveSessionController@printSaved');
                 Route::get('/eleves/releves_bts/generation/{id}/destroy','eleves\bts_releveSessionController@destroy');
  // releve cc1
@@ -672,7 +684,7 @@ Route::group(['middleware'=>'auth'],function (){
 
             Route::get('/eleves/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT, 'uses' => 'eleves\eleveController@index']);
 
-            Route::group(['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE], function () {
+            Route::group(['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTES_ACCESS], function () {
                 Route::get('/eleves/documents-tutelles', 'eleves\academicDocumentController@index');
                 Route::get('/eleves/documents-tutelles/apercu', 'eleves\academicDocumentController@preview');
                 Route::get('/eleves/documents-tutelles/export', 'eleves\academicDocumentController@exportCsv');
@@ -690,20 +702,22 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/notes/deliberations/rapport', 'eleves\academicDeliberationController@report');
                 Route::get('/eleves/notes/deliberations/rapport/imprimer', 'eleves\academicDeliberationController@printReport');
                 Route::get('/eleves/notes/deliberations/rapport/export', 'eleves\academicDeliberationController@exportReport');
-                Route::get('/eleves/notes/deliberations/{id}', ['middleware'=>'tutelle.notes', 'as' => 'notes.deliberations-etudiants', 'uses' => 'eleves\noteController@deliberationsEtudiants']);
+                Route::get('/eleves/notes/deliberations', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_DELIBERATIONS_ACCESS, 'uses' => 'eleves\academicDeliberationController@index']);
+                Route::get('/eleves/notes/deliberations/{id}', ['middleware' => ['action', 'tutelle.notes'], 'action' => Action::ACTION_STUDENT_DELIBERATIONS_ACCESS, 'as' => 'notes.deliberations-etudiants', 'uses' => 'eleves\noteController@deliberationsEtudiants']);
+                Route::get('/eleves/notes/anonymats', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ANONYMATS_ACCESS, 'uses' => 'eleves\academicAnonymatController@index']);
+                Route::get('/eleves/notes/anonymats/saisie', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ANONYMATS_ACCESS, 'uses' => 'eleves\academicAnonymatController@entry']);
+                Route::post('/eleves/notes/anonymats/generer', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ANONYMATS_ACCESS, 'uses' => 'eleves\academicAnonymatController@generateCodes']);
+                Route::post('/eleves/notes/anonymats/supprimer', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ANONYMATS_ACCESS, 'uses' => 'eleves\academicAnonymatController@removeCode']);
+                Route::post('/eleves/notes/anonymats/notes', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_ANONYMATS_ACCESS, 'uses' => 'eleves\academicAnonymatController@storeAnonymousNotes']);
                 Route::get('/eleves/notes/pv/rattrapages/{id}', ['as' => 'pv.rattrapages-session-exams', 'uses' => 'eleves\noteController@listeRattrapagesSessionExams']);
 
             });
 
-            Route::group(['middleware' => array('action', 'tutelle.notes'), 'action' => Action::ACTION_STUDENT_NOTE_CU], function () {
-                Route::post('/eleves/notes/deliberations/apply', ['as' => 'notes.deliberations-apply', 'uses' => 'eleves\noteController@applyDeliberationsEtudiants']);
-                Route::get('/eleves/notes/deliberations', 'eleves\academicDeliberationController@index');
-                Route::post('/eleves/notes/deliberations/appliquer', 'eleves\academicDeliberationController@apply');
-                Route::get('/eleves/notes/anonymats', 'eleves\academicAnonymatController@index');
-                Route::get('/eleves/notes/anonymats/saisie', 'eleves\academicAnonymatController@entry');
-                Route::post('/eleves/notes/anonymats/generer', 'eleves\academicAnonymatController@generateCodes');
-                Route::post('/eleves/notes/anonymats/supprimer', 'eleves\academicAnonymatController@removeCode');
-                Route::post('/eleves/notes/anonymats/notes', 'eleves\academicAnonymatController@storeAnonymousNotes');
+            Route::group(['middleware' => 'tutelle.notes'], function () {
+                Route::get('/eleves/notes/matricules-tutelles', 'eleves\tutelleMatriculeController@index');
+                Route::post('/eleves/notes/matricules-tutelles/generer', 'eleves\tutelleMatriculeController@generate');
+                Route::post('/eleves/notes/matricules-tutelles/{id}', 'eleves\tutelleMatriculeController@update');
+                Route::post('/eleves/notes/deliberations/apply', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_PV_GENERATE, 'as' => 'notes.deliberations-apply', 'uses' => 'eleves\noteController@applyDeliberationsEtudiants']);
                 Route::post('/eleves/documents-tutelles/generer', 'eleves\academicDocumentController@generate');
                 Route::post('/eleves/documents-tutelles/generations/{id}/supprimer', 'eleves\academicDocumentController@destroy');
                 Route::get('/eleves/documents-tutelles/notes', 'eleves\academicDocumentController@notes');
@@ -712,11 +726,11 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/notes/matieres/','eleves\noteController@matiere');
                 Route::get('/eleves/notes/import', ['as' => 'notes_import', 'uses' => 'eleves\noteController@importPage']);
                 Route::get('/eleves/notes/import/template', ['as' => 'notes_import_template', 'uses' => 'eleves\noteController@downloadNoteImportTemplate']);
-                Route::post('/eleves/notes/create/{id}','eleves\noteController@create');
-                Route::post('/eleves/notes/create_deliberer/{id}','eleves\noteController@create_deliberer');
-                Route::post('/eleves/notes/import', ['as' => 'notes_import_store', 'uses' => 'eleves\noteController@importNotesFromExcel']);
-                Route::post('/eleves/notes/store/','eleves\noteController@store');
-                Route::post('/eleves/notes/deliberer/','eleves\noteController@deliberer');
+                Route::post('/eleves/notes/create/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'uses' => 'eleves\noteController@create']);
+                Route::post('/eleves/notes/create_deliberer/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'uses' => 'eleves\noteController@create_deliberer']);
+                Route::post('/eleves/notes/import', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'as' => 'notes_import_store', 'uses' => 'eleves\noteController@importNotesFromExcel']);
+                Route::post('/eleves/notes/store/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_UPDATE, 'uses' => 'eleves\noteController@store']);
+                Route::post('/eleves/notes/deliberer/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_UPDATE, 'uses' => 'eleves\noteController@deliberer']);
 
 
 
@@ -727,7 +741,7 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::any('/eleves/notes/print_note_esstic/{id}','eleves\esticnoteController@print_note');
                 Route::any('/eleves/notes/print_note_soa/{id}','eleves\soanoteController@print_note');
                 Route::any('/eleves/notes/print_note_ndere/{id}','eleves\nderenoteController@print_note');
-                Route::post('/eleves/notes/pv/save-generation', ['as' => 'pv.save-generation', 'uses' => 'eleves\noteController@savePvGeneration']);
+                Route::post('/eleves/notes/pv/save-generation', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_PV_GENERATE, 'as' => 'pv.save-generation', 'uses' => 'eleves\noteController@savePvGeneration']);
 /*
 |--------------------------------------------------------------------------
 | HISTORIQUE DES PV
@@ -760,8 +774,8 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/notes/show_soa','eleves\soanoteController@show');
                 Route::get('/eleves/notes/matieres_soa/','eleves\soanoteController@matiere');
                 Route::get('/eleves/notes/matieres/show_soa/','eleves\soanoteController@matiere_show');
-                Route::post('/eleves/notes/create_soa/{id}','eleves\soanoteController@create');
-                Route::post('/eleves/notes/store_soa/','eleves\soanoteController@store');
+                Route::post('/eleves/notes/create_soa/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'uses' => 'eleves\soanoteController@create']);
+                Route::post('/eleves/notes/store_soa/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_UPDATE, 'uses' => 'eleves\soanoteController@store']);
 
                 Route::get('/eleves/bulletins/', 'eleves\bulletinController@index');
                 Route::get('/eleves/bulletins/search/', 'eleves\bulletinController@index2');
@@ -784,8 +798,8 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/notes/show_ndere','eleves\nderenoteController@show');
                 Route::get('/eleves/notes/matieres_ndere/','eleves\nderenoteController@matiere');
                 Route::get('/eleves/notes/matieres/show_ndere/','eleves\nderenoteController@matiere_show');
-                Route::post('/eleves/notes/create_ndere/{id}','eleves\nderenoteController@create');
-                Route::post('/eleves/notes/store_ndere/','eleves\nderenoteController@store');
+                Route::post('/eleves/notes/create_ndere/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'uses' => 'eleves\nderenoteController@create']);
+                Route::post('/eleves/notes/store_ndere/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_UPDATE, 'uses' => 'eleves\nderenoteController@store']);
 
 
                 //proces verbal estic
@@ -796,8 +810,8 @@ Route::group(['middleware'=>'auth'],function (){
                 Route::get('/eleves/notes/show_esstic','eleves\esticnoteController@show');
                 Route::get('/eleves/notes/matieres/','eleves\esticnoteController@matiere');
                 Route::get('/eleves/notes/matieres/show_esstic/','eleves\esticnoteController@matiere_show');
-                Route::post('/eleves/notes/create1/{id}','eleves\esticnoteController@create');
-                Route::post('/eleves/notes/store_esstic/','eleves\esticnoteController@store');
+                Route::post('/eleves/notes/create1/{id}', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_CREATE, 'uses' => 'eleves\esticnoteController@create']);
+                Route::post('/eleves/notes/store_esstic/', ['middleware' => 'action', 'action' => Action::ACTION_STUDENT_NOTE_UPDATE, 'uses' => 'eleves\esticnoteController@store']);
 
             });
 

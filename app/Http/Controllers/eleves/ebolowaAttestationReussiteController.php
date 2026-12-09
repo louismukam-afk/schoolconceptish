@@ -8,6 +8,7 @@ use gesecole\NNiveau;
 use gesecole\parametres;
 use gesecole\ReleveNoteGeneration;
 use gesecole\TutelleAcademique;
+use gesecole\Services\TutelleMatriculeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -38,6 +39,7 @@ class ebolowaAttestationReussiteController extends Controller
         $values['cycles'] = cycle::all();
         $values['niveaux'] = niveau::all();
         $values['nniveaux'] = NNiveau::all();
+        $values = array_merge($values, (new TutelleMatriculeService)->choices());
         $values['sources_releves'] = ReleveNoteGeneration::where('type', 'licence_ebolowa')
             ->where('annee_academique', session('year'))
             ->orderBy('id', 'desc')->get(array('id', 'id_classe', 'id_cycle', 'id_nniveau', 'created_at', 'nb_releves'));
@@ -76,6 +78,12 @@ class ebolowaAttestationReussiteController extends Controller
         if (count($attestations) === 0) {
             return \Response::json(array('success' => false, 'message' => 'Aucun etudiant admis dans le releve selectionne.'), 422);
         }
+        $source = $request->input('matricule_source', 'inscription');
+        $matriculeTutelleId = (int) $request->input('id_tutelle_matricule');
+        (new TutelleMatriculeService)->applyToAttestations($attestations, array(
+            'id_campus' => $this->currentCampusId(), 'id_classe' => $idClasse,
+            'id_cycle' => $idCycle, 'id_nniveau' => $idNniveau, 'year' => session('year'),
+        ), $source, $matriculeTutelleId);
 
         $generation = new ReleveNoteGeneration();
         $generation->type = self::GENERATION_TYPE;
@@ -96,6 +104,8 @@ class ebolowaAttestationReussiteController extends Controller
             'campus' => $campus,
             'tutelle' => $tutelle,
             'source_releve_generation' => $this->sourceReleveGeneration,
+            'matricule_source' => $source,
+            'id_tutelle_matricule' => $source === 'tutelle' ? $matriculeTutelleId : null,
             'periode_debut' => $generation->periode_debut,
             'periode_fin' => $generation->periode_fin,
         ));

@@ -34,6 +34,7 @@ class academicDocumentController extends Controller {
             'titre' => 'Documents et notes par tutelle', 'profiles' => config('academic_documents.profiles'),
             'documents' => config('academic_documents.documents'),
             'tutelles' => TutelleAcademique::whereNotNull('modele_documents')->orderBy('nom')->get(),
+            'matriculeTutelles' => TutelleAcademique::whereIn('id', array_values($tutelleIds))->orderBy('nom')->get(),
             'classes' => classe::whereIn('classe.id', $classIds)->leftJoin('niveau','niveau.id','=','classe.id_niveau')->select('classe.*','niveau.nom as filiere_nom')->orderBy('classe.nom')->get(),
             'cycles' => cycle::orderBy('nom')->get(), 'nniveaux' => NNiveau::orderBy('ordre')->get(),
             'selection' => $request->all(), 'campus' => $this->currentCampus(), 'affectations'=>$affectations, 'contextChoices'=>$choices,
@@ -50,6 +51,8 @@ class academicDocumentController extends Controller {
     private function documentData(Request $request)
     {
         $this->validate($request, array('document' => 'required|in:'.implode(',', array_keys(config('academic_documents.documents'))),
+            'matricule_source' => 'in:inscription,tutelle',
+            'id_tutelle_matricule' => 'integer',
             'page_size' => 'in:a4,a3', 'id_eleve' => 'integer', 'id_session' => 'integer', 'date_soutenance' => 'date', 'attestation_jury_date'=>'date_format:Y-m-d', 'attestation_issue_date'=>'date_format:Y-m-d', 'attestation_reference'=>'string|max:80'));
         $context = $this->context($request);
         if($request->input('document')==='anonymat' && Auth::user()->isTeacher())abort(403,'Les correspondances sont réservées à l’administration.');
@@ -59,6 +62,24 @@ class academicDocumentController extends Controller {
         $includeUngraded = in_array($request->input('document'), array('pv_modules','releve_modules','anonymat_codes','anonymat_report','anonymat_presence','anonymat_fiches','programme','presence','anonymat','report','matiere_cc','matiere_sn','matiere_tpe','matiere_rat'), true)
             || (in_array($context['modele'],array('ngaoundere','esstic','isabee'),true) && $request->input('document')==='releve');
         $data = (new AcademicDocumentService)->build($context, $request->input('id_eleve'), $sessionId, !$includeUngraded);
+        $data['matricule_source'] = $request->input('matricule_source', 'inscription');
+        if (in_array($request->input('document'), array('releve', 'releve_modules', 'attestation'), true) && $data['matricule_source'] === 'tutelle') {
+            $matriculeTutelleId = (int) $request->input('id_tutelle_matricule', $context['id_tutelle']);
+            if (!$matriculeTutelleId || !DB::table('specialite_tutelle')->where('id_classe', $context['id_classe'])->where('id_tutelle', $matriculeTutelleId)->exists()) {
+                abort(422, 'La tutelle du matricule ne correspond pas a cette specialite.');
+            }
+            $codes = DB::table('academic_tutelle_matricules')->where('id_campus', $context['id_campus'])
+                ->where('id_tutelle', $matriculeTutelleId)->where('id_classe', $context['id_classe'])
+                ->where('id_cycle', $context['id_cycle'])->where('id_nniveau', $context['id_nniveau'])
+                ->where('annee_academique', $context['year'])->lists('matricule', 'id_eleve');
+            foreach ($data['results'] as &$result) {
+                if ($request->input('document') === 'attestation' && $result['summary']['decision'] !== 'ADMIS') continue;
+                if (empty($codes[$result['student']->id])) abort(422, 'Matricule manquant pour la tutelle choisie et cette annee. Generez-le avant le document.');
+                $result['student']->matricule = $codes[$result['student']->id];
+            }
+            unset($result);
+            $data['id_tutelle_matricule'] = $matriculeTutelleId;
+        }
         if(in_array($request->input('document'),array('pv_modules','releve_modules'),true) || ($context['modele']==='esstic' && $request->input('document')==='releve'))$data=(new \gesecole\Services\AcademicModuleService)->build($data);
         $anonymatDocuments=array('anonymat_codes','anonymat_report','anonymat_presence','anonymat_fiches');
         if(in_array($request->input('document'),$anonymatDocuments,true)){
@@ -103,7 +124,7 @@ class academicDocumentController extends Controller {
         $columns=count($data['sessions'])+6;
         if(isset($data['modules']))foreach($data['modules'] as $module)if($module['is_grouped'])$columns++;
         $data['matrix_font']=$large?($columns>35?9:11):($columns>35?6:($columns>23?7:8));
-        $paperQuery=$request->only('modele','id_tutelle','id_classe','id_cycle','id_nniveau','periode','session_mode','document','id_eleve','id_session','date_soutenance','attestation_reference','attestation_jury_date','attestation_issue_date','mode_generation','sequence','rapport_type','rapport_semestre','rapport_examen','rapport_format','rapport_portee','id_lot');
+        $paperQuery=$request->only('modele','id_tutelle','id_classe','id_cycle','id_nniveau','periode','session_mode','document','matricule_source','id_tutelle_matricule','id_eleve','id_session','date_soutenance','attestation_reference','attestation_jury_date','attestation_issue_date','mode_generation','sequence','rapport_type','rapport_semestre','rapport_examen','rapport_format','rapport_portee','id_lot');
         if($data['certificate'] && in_array($context['modele'],array('ngaoundere','soa','esstic','isabee'),true))unset($paperQuery['attestation_reference']);
         $data['paper_links']=array();
         foreach(array('a4','a3') as $format)$data['paper_links'][$format]=url('/eleves/documents-tutelles/apercu').'?'.http_build_query(array_merge($paperQuery,array('page_size'=>$format)));
@@ -323,7 +344,7 @@ class academicDocumentController extends Controller {
             $generation->document = $data['document']; $generation->periode = $data['context']['periode'];
             $generation->effectif = isset($data['deliberation_report'])?$data['deliberation_report']['metrics']->etudiants:(isset($data['anonymat_rows'])?count($data['anonymat_rows']):count($data['results']));
             $snapshot=$data['context'];
-            $snapshot['document_selection']=$request->only('id_eleve','id_session','date_soutenance','attestation_reference','attestation_jury_date','attestation_issue_date','page_size','mode_generation','sequence','rapport_type','rapport_semestre','rapport_examen','rapport_format','rapport_portee','id_lot');
+            $snapshot['document_selection']=$request->only('id_eleve','id_session','matricule_source','id_tutelle_matricule','date_soutenance','attestation_reference','attestation_jury_date','attestation_issue_date','page_size','mode_generation','sequence','rapport_type','rapport_semestre','rapport_examen','rapport_format','rapport_portee','id_lot');
             if(isset($data['attestation_references']))unset($snapshot['document_selection']['attestation_reference']);
             if(isset($data['attestation_references']))$snapshot['attestation_numbers']=$data['attestation_references'];
             $generation->contexte = json_encode($snapshot);

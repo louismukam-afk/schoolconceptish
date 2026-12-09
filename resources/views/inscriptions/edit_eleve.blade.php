@@ -40,6 +40,14 @@
                     </div>
                 </div>
 
+                <div class="form-group @if($errors->has('matricule')) has-error @endif">
+                    <label for="matricule">{{ trans('admin.matricule') }} : @if($eleve->matricule) <span class="required">*</span> @endif</label>
+                    <input disabled class="form-control" id="matricule" name="matricule" type="text" maxlength="255" value="{{ old('matricule', $eleve->matricule) }}">
+                    @if($errors->has('matricule'))
+                        <span class="help-block">{{ $errors->first('matricule') }}</span>
+                    @endif
+                </div>
+
                 <div class="form-group">
                     <label for="nom">{{  trans('inscription.nom')  }} : <span class="required">*</span></label>
                     <input disabled class="form-control" id="nom" name="nom" type="text"  value="{{ $eleve->nom}}"  autofocus>
@@ -438,6 +446,7 @@
         $(function () {
             $('#change_eleve_editable').click(function () {
                 $('#userImage').removeAttr('disabled');
+                $('#matricule').removeAttr('disabled');
                 $('#nom').removeAttr('disabled');
                 $('#date_naiss').removeAttr('disabled');
                 $('#lieu_naiss').removeAttr('disabled');

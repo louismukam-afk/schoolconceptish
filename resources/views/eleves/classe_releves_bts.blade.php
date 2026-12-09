@@ -154,6 +154,21 @@
                         </div>
 
                         <div class="form-group">
+                            <label>Matricule à imprimer</label>
+                            <div><label class="radio-inline"><input type="radio" name="matricule_source" value="inscription" checked> Inscription</label>
+                            <label class="radio-inline"><input type="radio" name="matricule_source" value="tutelle"> Tutelle</label></div>
+                        </div>
+                        <div class="form-group" id="bts-tutelle-choice" style="display:none">
+                            <label for="bts-id-tutelle">Tutelle</label>
+                            <select class="form-control" id="bts-id-tutelle" name="id_tutelle">
+                                <option value="">-- Sélectionner --</option>
+                                @foreach($tutelles as $tutelle)
+                                    <option value="{{ $tutelle->id }}">{{ $tutelle->nom }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group">
                             <label>Début de période</label>
                             <input type="date" class="form-control" name="periode_debut">
                         </div>
@@ -285,9 +300,36 @@
             document.querySelector('#generate_releves_bts_form select[name="cycle"]').value = document.getElementById('cycle_filter').value;
             document.querySelector('#generate_releves_bts_form select[name="nniveau"]').value = document.getElementById('nniveau_filter').value;
 
+            var tutelles = {
+                @foreach($specialite_tutelles as $assignment)
+                '{{ $assignment->id_classe }}:{{ $assignment->id_tutelle }}': true,
+                @endforeach
+            };
+            var select = document.getElementById('bts-id-tutelle');
+            [].forEach.call(select.options, function(option) {
+                if (!option.value) return;
+                option.disabled = !tutelles[idClasse + ':' + option.value];
+                option.hidden = option.disabled;
+            });
+            select.value = '';
+
             console.log('Classe sélectionnée : ' + idClasse);
             return true;
         }
+
+        (function () {
+            var radios = document.querySelectorAll('#generate_releves_bts_form input[name="matricule_source"]');
+            var choice = document.getElementById('bts-tutelle-choice');
+            var select = document.getElementById('bts-id-tutelle');
+            function refresh() {
+                var tutelle = document.querySelector('#generate_releves_bts_form input[name="matricule_source"]:checked').value === 'tutelle';
+                choice.style.display = tutelle ? '' : 'none';
+                select.required = tutelle;
+                select.disabled = !tutelle;
+            }
+            [].forEach.call(radios, function(radio) { radio.addEventListener('change', refresh); });
+            refresh();
+        })();
 
         (function () {
             var form = document.getElementById('generate_releves_bts_form');

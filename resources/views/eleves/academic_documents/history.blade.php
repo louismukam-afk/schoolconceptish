@@ -1,4 +1,9 @@
 @extends('skeleton')
+@section('breadcrumb')
+<li><a href="{{ url('/eleves') }}">Gestion des notes</a></li>
+<li><a href="{{ url('/eleves/documents-tutelles') }}">Notes et documents par tutelle</a></li>
+<li class="active"><strong>Historique</strong></li>
+@endsection
 @section('sub-content')
 <h3>Historique des documents par tutelle</h3>
 <p>Campus sélectionné · Année {{ session('year') }}. Les documents réimprimés conservent les données et les règles de leur génération.</p>

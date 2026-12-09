@@ -4,6 +4,7 @@
     <div class="alert alert-info">
         <span class="fa fa-3x fa-users"> {{ $nb_eleves.' '.trans('admin.inscrits')}}</span>
     </div>
+    <div class="page-header"><h3>Pr&eacute;inscription et enregistrement</h3><p>Cr&eacute;er les dossiers, inscrire les &eacute;tudiants et importer les donn&eacute;es.</p></div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
@@ -27,6 +28,17 @@
             </div>
         @endif
 
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_STUDENT_MATRICULES_CU))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+                <div class="div-square">
+                    <a href="{{ url('/inscriptions/matricules') }}">
+                        <i class="fa fa-id-card fa-5x"></i>
+                        <h4 style="overflow-wrap: anywhere">Modifier les matricules et dossiers par cycle</h4>
+                    </a>
+                </div>
+            </div>
+        @endif
+
         @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION_CREATE))
             <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
                 <div class="div-square">
@@ -37,6 +49,10 @@
                 </div>
             </div>
         @endif
+
+    </div>
+    <div class="page-header"><h3>Inscription et op&eacute;rations &eacute;tudiants</h3><p>Inscrire un &eacute;tudiant, suivre ses paiements et g&eacute;rer les acc&egrave;s.</p></div>
+    <div class="row text-center pad-top">
 
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
@@ -80,6 +96,28 @@
             </div>
         </div>
 
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_READ))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+                <div class="div-square">
+                    <a href="{{ url('/inscriptions/acces/recherche') }}">
+                        <i class="fa fa-search fa-5x"></i>
+                        <h4 style="overflow-wrap: anywhere">Rechercher et modifier un statut</h4>
+                    </a>
+                </div>
+            </div>
+        @endif
+
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+                <div class="div-square">
+                    <a href="{{ url('/inscriptions/acces/services') }}">
+                        <i class="fa fa-cogs fa-5x"></i>
+                        <h4 style="overflow-wrap: anywhere">G&eacute;rer les services d'acc&egrave;s</h4>
+                    </a>
+                </div>
+            </div>
+        @endif
+
         <!--<div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
                 <a href="{{URL::to('/inscriptions/payement/')}}" >
@@ -95,18 +133,18 @@
 
 
     </div>
+    <div class="page-header"><h3>Dossiers &eacute;tudiants, listes et cartes</h3><p>Rechercher, consulter, imprimer les listes et g&eacute;rer les cartes.</p></div>
     <div class="row text-center pad-top">
-        <!--
-        <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
-            <div class="div-square">
-                <a href="{{URL::to('/inscriptions/eleves/search')}}" >
-                    <i class="fa fa-search fa-5x"></i>
-                    <h4>{{trans('admin.see_edit').' '.trans('inscription.eleve')}}</h4>
-                </a>
+        @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION))
+            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
+                <div class="div-square">
+                    <a href="{{ url('/inscriptions/eleves/search') }}">
+                        <i class="fa fa-search fa-5x"></i>
+                        <h4>{{ trans('admin.see_edit').' '.trans('inscription.eleve') }}</h4>
+                    </a>
+                </div>
             </div>
-
-
-        </div>-->
+        @endif
 
             <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
                 <div class="div-square">
@@ -184,6 +222,7 @@
 
         </div>
     </div>
+    <div class="page-header"><h3>Bourses, caisse et documents</h3><p>Acc&eacute;der aux bourses, &eacute;tats et documents administratifs.</p></div>
      <div class="row text-center pad-top">
 
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">

@@ -3,7 +3,9 @@
 @section('content')
     <div class="page-header">
         <h3>{{trans('admin.personnel')}}</h3>
+        <p>Commencez par les dossiers et fonctions, puis g&eacute;rez l'organisation du travail.</p>
     </div>
+    <div class="page-header"><h4>Gestion des dossiers et organisation</h4></div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
             <div class="div-square">
@@ -61,6 +63,7 @@
 
 
     </div>
+    <div class="page-header"><h4>Suivi des activit&eacute;s et rapports</h4></div>
     <div class="row text-center pad-top">
         <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 hidden">
             <div class="div-square">

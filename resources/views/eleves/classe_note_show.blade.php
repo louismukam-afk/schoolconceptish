@@ -1,7 +1,7 @@
 @extends('skeleton')
 @section('sub-content')
     @if(Auth::user()->canDoAction(\gesecole\Action::ACTION_STUDENT_NOTE_CU) && !Auth::user()->isTeacher())
-    <p><a class="btn btn-success" href="{{ url('/eleves/notes/deliberations') }}">Délibérations par tutelle</a> <a class="btn btn-info" href="{{ url('/eleves/notes/deliberations/rapport') }}">Rapport des délibérations</a></p>
+    <p><a class="btn btn-success" href="{{ url('/eleves/notes/deliberations') }}">Délibérations par tutelle</a> <a class="btn btn-info" href="{{ url('/eleves/notes/deliberations/rapport') }}">Rapport des délibérations</a> <a class="btn btn-default" href="{{ url('/eleves/notes/matricules-tutelles') }}"><span class="glyphicon glyphicon-barcode"></span> Matricules par tutelle</a></p>
     @endif
     <h4>{{trans('eleve.choix_classe')}}</h4>
     <hr>

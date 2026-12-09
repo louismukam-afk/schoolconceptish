@@ -100,6 +100,8 @@
                                    <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_DELETE}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_DELETE, $actions_array)) checked @endif> @lang('admin.del') @lang('inscription.eleve')</span>
                                    <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_SUBCRIPTION_DELETE, $actions_array)) checked @endif> @lang('admin.del') {{trans('admin.inscriptions')}}</span>
                                    <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_REGISTRATION_STATUS_UPDATE, $actions_array)) checked @endif> @lang('admin.edit') {{trans('admin.status_eleve')}}</span>
+                                   <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_ACCESS_SERVICES_CU, $actions_array)) checked @endif> G&eacute;rer les services d'acc&egrave;s &eacute;tudiant</span>
+                                   <span class="user-action admin-check text-danger"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_STUDENT_ACCESS_DECISION_CU}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_STUDENT_ACCESS_DECISION_CU, $actions_array)) checked @endif> Modifier les d&eacute;cisions d'acc&egrave;s &eacute;tudiant</span>
                                    <span class="user-action admin-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_ADMIN_SCHOOL_YEAR_CU}}" @if(in_array(\gesecole\Action::ACTION_ADMIN_SCHOOL_YEAR_CU, $actions_array)) checked @endif> @lang('admin.edit') {{trans('admin.year')}}</span>
                                </div>
 
@@ -118,6 +120,9 @@
                                 <h5 class="text-uppercase"><strong>@lang('inscription.eleve') </strong></h5>
                                 <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION}}" @if(in_array(\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION, $actions_array)) checked @endif> @lang('admin.read')</span>
                                 <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION_STUDENT_CU}}" @if(in_array(\gesecole\Action::ACTION_REGISTRATION_SUBSCRIPTION_STUDENT_CU, $actions_array)) checked @endif> @lang('admin.create_update')</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_REGISTRATION_STUDENT_MATRICULES_CU}}" @if(in_array(\gesecole\Action::ACTION_REGISTRATION_STUDENT_MATRICULES_CU, $actions_array)) checked @endif> Modifier matricules et dossiers par cycle</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_READ}}" @if(in_array(\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_READ, $actions_array)) checked @endif> Rechercher les statuts d'acc&egrave;s &eacute;tudiant</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_REPORT}}" @if(in_array(\gesecole\Action::ACTION_REGISTRATION_STUDENT_ACCESS_REPORT, $actions_array)) checked @endif> Consulter le rapport des acc&egrave;s &eacute;tudiants</span>
                             </div>
 
                         </fieldset>
@@ -203,8 +208,12 @@
                         <fieldset >
                             <div >
                                 <h5 class="text-uppercase"><strong>@lang('admin.notes') </strong></h5>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTES_ACCESS}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTES_ACCESS, $actions_array)) checked @endif> Acceder au module Notes</span>
                                 <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE, $actions_array)) checked @endif> @lang('admin.read')</span>
                                 <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE_CU}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE_CU, $actions_array)) checked @endif> @lang('admin.create_update')</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE_CREATE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE_CREATE, $actions_array)) checked @endif> Créer une note</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_NOTE_UPDATE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_NOTE_UPDATE, $actions_array)) checked @endif> Modifier une note</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_PV_GENERATE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_PV_GENERATE, $actions_array)) checked @endif> Générer les procès verbaux</span>
                             </div>
 
                         </fieldset>
@@ -215,7 +224,12 @@
                         <fieldset >
                             <div >
                                 <h5 class="text-uppercase"><strong>@lang('admin.releve_notes') </strong></h5>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_TRANSCRIPTS_ACCESS}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_TRANSCRIPTS_ACCESS, $actions_array)) checked @endif> Acceder au module des relevés</span>
                                 <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_REPORT_NOTE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_REPORT_NOTE, $actions_array)) checked @endif> @lang('inscription.imprimer')</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_REPORT_NOTE_GENERATE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_REPORT_NOTE_GENERATE, $actions_array)) checked @endif> Générer les relevés de notes</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_ANONYMATS_ACCESS}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_ANONYMATS_ACCESS, $actions_array)) checked @endif> Accéder aux anonymats</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_DELIBERATIONS_ACCESS}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_DELIBERATIONS_ACCESS, $actions_array)) checked @endif> Accéder aux délibérations</span>
+                                <span class="user-action inscription-check text-primary"><input name="actions[]" type="checkbox" value="{{\gesecole\Action::ACTION_STUDENT_ATTESTATION_GENERATE}}" @if(in_array(\gesecole\Action::ACTION_STUDENT_ATTESTATION_GENERATE, $actions_array)) checked @endif> Générer les attestations de réussite</span>
                             </div>
 
                         </fieldset>

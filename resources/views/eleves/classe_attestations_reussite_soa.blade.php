@@ -90,6 +90,7 @@
                             </select>
                         </div>
                         @include('eleves.partials.attestation_releve_select', array('prefix' => 'attestation_soa'))
+                        @include('eleves.partials.attestation_matricule_select', array('prefix' => 'attestation_soa'))
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -123,6 +124,7 @@
             document.getElementById('attestation_soa_specialite').innerHTML = link.getAttribute('data-specialite') || '';
             window.selectionCycleNiveauFiliere.setModalValues('#attestation_soa_cycle', '#attestation_soa_nniveau');
             updateAttestationReleveSources('attestation_soa');
+            updateAttestationMatriculeTutelles();
             return true;
         }
 

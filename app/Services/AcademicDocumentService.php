@@ -49,11 +49,20 @@ class AcademicDocumentService {
     public function students($context)
     {
         $query = DB::table('inscription as i')->join('eleve as e', 'e.id', '=', 'i.id_eleve')
+            ->leftJoin('academic_tutelle_matricules as tm', function ($join) use ($context) {
+                $join->on('tm.id_eleve', '=', 'e.id')
+                    ->where('tm.id_campus', '=', $context['id_campus'])
+                    ->where('tm.id_tutelle', '=', $context['id_tutelle'])
+                    ->where('tm.id_classe', '=', $context['id_classe'])
+                    ->where('tm.id_cycle', '=', $context['id_cycle'])
+                    ->where('tm.id_nniveau', '=', $context['id_nniveau'])
+                    ->where('tm.annee_academique', '=', $context['year']);
+            })
             ->where('i.annee_scolaire', $context['year'])->where('i.id_classe', $context['id_classe'])
             ->where('i.id_cycle', $context['id_cycle'])->where('i.id_nniveau', $context['id_nniveau'])
             ->where(function ($q) { $q->where('i.desinscrire', 0)->orWhereNull('i.desinscrire'); });
         $this->campus($query, 'i.id_campus', $context);
-        return $query->select('e.id', 'e.nom', 'e.prenom', 'e.matricule', 'e.date_naiss', 'e.lieu_naiss')->distinct()->orderBy('e.nom')->orderBy('e.prenom')->get();
+        return $query->select('e.id', 'e.nom', 'e.prenom', 'e.matricule', 'tm.matricule as matricule_tutelle', 'e.date_naiss', 'e.lieu_naiss')->distinct()->orderBy('e.nom')->orderBy('e.prenom')->get();
     }
 
     public function sessions($context, $evaluatedOnly = false)
